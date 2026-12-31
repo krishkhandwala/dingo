@@ -51,6 +51,25 @@ class TestScaling(unittest.TestCase):
         self.assertTrue(abs(scipy.linalg.norm(sbml_res[0]) - 15.285577732002883) < 1e-03)
         self.assertTrue(abs(scipy.linalg.norm(sbml_res[1]) - 23.138373030721855) < 1e-03)
 
+    def test_scale_zero_rows_and_cols(self):
+        A = np.array(
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [0.0, 1e-3, 1e3, 0.0],
+                [0.0, 1e2, 1e-2, 0.0],
+            ],
+            dtype=float,
+        )
+        cscale, rscale = gmscale(A, 0.99)
+        self.assertEqual(cscale.shape, (4,))
+        self.assertEqual(rscale.shape, (3,))
+        self.assertTrue(np.all(np.isfinite(cscale)) and np.all(cscale > 0))
+        self.assertTrue(np.all(np.isfinite(rscale)) and np.all(rscale > 0))
+        # Empty row/columns should default to scale 1.0
+        self.assertEqual(rscale[0], 1.0)
+        self.assertEqual(cscale[0], 1.0)
+        self.assertEqual(cscale[3], 1.0)
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
